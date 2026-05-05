@@ -1,0 +1,23 @@
+@import "tailwindcss";
+
+@layer base {
+  html, body {
+    @apply transition-colors duration-200;
+  }
+  
+  html.dark {
+    color-scheme: dark;
+  }
+
+  html.light {
+    color-scheme: light;
+  }
+  
+  html.dark body {
+    @apply bg-gray-950 text-gray-100;
+  }
+
+  html.light body {
+    @apply bg-gray-50 text-gray-900;
+  }
+}
