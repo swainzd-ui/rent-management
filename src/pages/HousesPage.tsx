@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useHouses } from '../hooks/useHouses';
+import { useAuth } from '../contexts/AuthContext';
 import { Button } from '../components/Button';
 import { Modal } from '../components/Modal';
 import { Input } from '../components/Input';
@@ -8,6 +9,7 @@ import type { House } from '../types';
 
 const HousesPage: React.FC = () => {
   const { houses, loading, addHouse, updateHouse, deleteHouse } = useHouses();
+  const { role } = useAuth();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingHouse, setEditingHouse] = useState<House | null>(null);
   const [formData, setFormData] = useState({
@@ -53,10 +55,12 @@ const HousesPage: React.FC = () => {
     <div>
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
         <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Houses</h1>
-        <Button onClick={() => handleOpenModal()} className="flex items-center w-full sm:w-auto justify-center">
-          <PlusIcon className="h-5 w-5 mr-2" />
-          Add House
-        </Button>
+        {role === 'admin' && (
+          <Button onClick={() => handleOpenModal()} className="flex items-center w-full sm:w-auto justify-center">
+            <PlusIcon className="h-5 w-5 mr-2" />
+            Add House
+          </Button>
+        )}
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -77,14 +81,16 @@ const HousesPage: React.FC = () => {
                     <p className="text-sm text-gray-500 dark:text-gray-400">{house.address || 'No address provided'}</p>
                   </div>
                 </div>
-                <div className="flex space-x-2">
-                  <button onClick={() => handleOpenModal(house)} className="text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
-                    <PencilIcon className="h-5 w-5" />
-                  </button>
-                  <button onClick={() => handleDelete(house.id)} className="text-gray-400 hover:text-red-600 dark:hover:text-red-400 transition-colors">
-                    <TrashIcon className="h-5 w-5" />
-                  </button>
-                </div>
+                {role === 'admin' && (
+                  <div className="flex space-x-2">
+                    <button onClick={() => handleOpenModal(house)} className="text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
+                      <PencilIcon className="h-5 w-5" />
+                    </button>
+                    <button onClick={() => handleDelete(house.id)} className="text-gray-400 hover:text-red-600 dark:hover:text-red-400 transition-colors">
+                      <TrashIcon className="h-5 w-5" />
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
           ))

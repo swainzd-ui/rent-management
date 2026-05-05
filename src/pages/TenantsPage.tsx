@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useTenants } from '../hooks/useTenants';
 import { useRents } from '../hooks/useRents';
 import { useHouses } from '../hooks/useHouses';
+import { useAuth } from '../contexts/AuthContext';
 import { Button } from '../components/Button';
 import { Modal } from '../components/Modal';
 import { Input } from '../components/Input';
@@ -12,6 +13,7 @@ const TenantsPage: React.FC = () => {
   const { tenants, loading: tenantsLoading, addTenant, updateTenant, deleteTenant } = useTenants();
   const { houses, loading: housesLoading } = useHouses();
   const { rents } = useRents();
+  const { role } = useAuth();
   
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isHistoryModalOpen, setIsHistoryModalOpen] = useState(false);
@@ -79,11 +81,13 @@ const TenantsPage: React.FC = () => {
     <div>
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
         <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Tenants</h1>
-        <Button onClick={() => handleOpenModal()} className="flex items-center w-full sm:w-auto justify-center" disabled={houses.length === 0}>
-          <PlusIcon className="h-5 w-5 mr-2" />
-          <span className="sm:hidden">Add Tenant</span>
-          <span className="hidden sm:inline">Add Tenant</span>
-        </Button>
+        {role === 'admin' && (
+          <Button onClick={() => handleOpenModal()} className="flex items-center w-full sm:w-auto justify-center" disabled={houses.length === 0}>
+            <PlusIcon className="h-5 w-5 mr-2" />
+            <span className="sm:hidden">Add Tenant</span>
+            <span className="hidden sm:inline">Add Tenant</span>
+          </Button>
+        )}
       </div>
 
       {houses.length === 0 && !housesLoading && (
@@ -126,12 +130,16 @@ const TenantsPage: React.FC = () => {
                       <button onClick={() => handleOpenHistory(tenant)} className="text-gray-600 dark:text-gray-400 hover:text-indigo-900 dark:hover:text-indigo-300 mr-4" title="View History">
                         <EyeIcon className="h-5 w-5" />
                       </button>
-                      <button onClick={() => handleOpenModal(tenant)} className="text-indigo-600 dark:text-indigo-400 hover:text-indigo-900 dark:hover:text-indigo-300 mr-4" title="Edit">
-                        <PencilIcon className="h-5 w-5" />
-                      </button>
-                      <button onClick={() => handleDelete(tenant.id)} className="text-red-600 dark:text-red-400 hover:text-red-900 dark:hover:text-red-300" title="Delete">
-                        <TrashIcon className="h-5 w-5" />
-                      </button>
+                      {role === 'admin' && (
+                        <>
+                          <button onClick={() => handleOpenModal(tenant)} className="text-indigo-600 dark:text-indigo-400 hover:text-indigo-900 dark:hover:text-indigo-300 mr-4" title="Edit">
+                            <PencilIcon className="h-5 w-5" />
+                          </button>
+                          <button onClick={() => handleDelete(tenant.id)} className="text-red-600 dark:text-red-400 hover:text-red-900 dark:hover:text-red-300" title="Delete">
+                            <TrashIcon className="h-5 w-5" />
+                          </button>
+                        </>
+                      )}
                     </td>
                   </tr>
                 ))

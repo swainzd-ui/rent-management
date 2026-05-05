@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { useRents } from '../hooks/useRents';
 import { useTenants } from '../hooks/useTenants';
 import { useHouses } from '../hooks/useHouses';
+import { useAuth } from '../contexts/AuthContext';
 import { Button } from '../components/Button';
 import { Modal } from '../components/Modal';
 import { Input } from '../components/Input';
@@ -11,6 +12,7 @@ const RentsPage: React.FC = () => {
   const { rents, loading: rentsLoading, addRent, updateRentStatus, deleteRent } = useRents();
   const { tenants } = useTenants();
   const { houses } = useHouses();
+  const { role } = useAuth();
   
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedHouseId, setSelectedHouseId] = useState<string>('all');
@@ -58,6 +60,7 @@ const RentsPage: React.FC = () => {
   };
 
   const handleToggleStatus = async (id: string, currentStatus: string) => {
+    if (role !== 'admin') return;
     const newStatus = currentStatus === 'paid' ? 'pending' : 'paid';
     await updateRentStatus(id, newStatus as 'paid' | 'pending');
   };
@@ -96,11 +99,13 @@ const RentsPage: React.FC = () => {
             </select>
           </div>
           
-          <Button onClick={handleOpenModal} className="flex items-center w-full sm:w-auto justify-center" disabled={tenants.length === 0}>
-            <PlusIcon className="h-5 w-5 mr-2" />
-            <span className="sm:hidden">Record</span>
-            <span className="hidden sm:inline">Record Payment</span>
-          </Button>
+          {role === 'admin' && (
+            <Button onClick={handleOpenModal} className="flex items-center w-full sm:w-auto justify-center" disabled={tenants.length === 0}>
+              <PlusIcon className="h-5 w-5 mr-2" />
+              <span className="sm:hidden">Record</span>
+              <span className="hidden sm:inline">Record Payment</span>
+            </Button>
+          )}
         </div>
       </div>
 
@@ -150,11 +155,12 @@ const RentsPage: React.FC = () => {
                     <td className="px-6 py-4 whitespace-nowrap">
                       <button 
                         onClick={() => handleToggleStatus(rent.id, rent.status)}
+                        disabled={role !== 'admin'}
                         className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium transition-colors ${
                           rent.status === 'paid' 
                             ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300' 
                             : 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300'
-                        }`}
+                        } ${role === 'admin' ? 'cursor-pointer hover:bg-opacity-80' : 'cursor-default'}`}
                       >
                         {rent.status === 'paid' ? (
                           <CheckCircleIcon className="h-4 w-4 mr-1" />
@@ -166,9 +172,13 @@ const RentsPage: React.FC = () => {
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400 truncate max-w-xs">{rent.notes}</td>
                     <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                      <button onClick={() => deleteRent(rent.id)} className="text-red-600 dark:text-red-400 hover:text-red-900 dark:hover:text-red-300">
-                        <TrashIcon className="h-5 w-5" />
-                      </button>
+                      {role === 'admin' ? (
+                        <button onClick={() => deleteRent(rent.id)} className="text-red-600 dark:text-red-400 hover:text-red-900 dark:hover:text-red-300">
+                          <TrashIcon className="h-5 w-5" />
+                        </button>
+                      ) : (
+                        <span className="text-gray-400 dark:text-gray-600">—</span>
+                      )}
                     </td>
                   </tr>
                 ))
